@@ -24,6 +24,7 @@ The following labels will our standard set of labels across all open source repo
 - [`resolution:not-reproducible`](https://github.com/issues?q=is%3Aopen+is%3Aissue+user%3A10up+no%3Aassignee+label%3Aresolution%3Anot-reproducible) - “We are unable to reproduce this issue.” (color: #000000)
 - [`resolution:resolved`](https://github.com/issues?q=is%3Aopen+is%3Aissue+user%3A10up+no%3Aassignee+label%3Aresolution%3Aresolved) - “This issue has been resolved.” (color: #90EE90)
 - [`resolution:wontfix`](https://github.com/issues?q=is%3Aopen+is%3Aissue+user%3A10up+no%3Aassignee+label%3Aresolution%3Awontfix) - “We do not intend to resolve this issue.” (color: #000000)
+- [`changelog:skip`](https://github.com/pulls?q=is%3Aopen+is%3Apr+user%3A10up+label%3Achangelog%3Askip) - “This PR is left out of the changelog.” (color: #EDEDED)
 
 <h2 id="milestones" class="anchor-heading">Milestones {% include Util/link_anchor anchor="milestones" %} {% include Util/top %}</h2>
 
@@ -45,8 +46,9 @@ All pull requests should be merged using squash merges, consolidating the PR's i
 When squash merging a PR, follow these guidelines:
 
 - **Commit title:** Use the PR title as the squash commit title, making minor adjustments if needed to keep it clear and descriptive.
-- **Changelog entries:** Replace individual commit messages with the PR's changelog entries in the squash commit description. If none exist, add a summary of the changes.
-- **Contributor credit:** Include `Co-authored-by: Name <email>` trailers for everyone who meaningfully contributed to the PR or its linked issues, ensuring their contributions are properly attributed.
+- **Changelog entries:** Replace individual commit messages with the PR's changelog entries in the squash commit description. If none exist, add a summary of the changes. Release changelogs are assembled from these entries as written, and nothing is inferred from the PR title.
+- **No changelog entry:** When a PR should stay out of the changelog (e.g., a dependency update that does not ship in the release), apply the `changelog:skip` label instead. Every merged PR has either changelog entries or this label.
+- **Contributor credit:** Include a `Co-authored-by` trailer for everyone who meaningfully contributed to the PR or its linked issues, ensuring their contributions are properly attributed. Use each person's GitHub noreply address, `Co-authored-by: username <ID+username@users.noreply.github.com>`, so that credit does not depend on a public email address or a WordPress.org account.
 
 Taking a moment to prepare the squash commit message helps maintain a useful project history, simplifies release changelog preparation, and preserves contributor recognition.
 
@@ -165,6 +167,8 @@ Ensure that an appropriately sized OpenGraph image is created and [uploaded for 
 <h2 id="dependency-management" class="anchor-heading">Dependency management {% include Util/link_anchor anchor="dependency-management" %} {% include Util/top %}</h2>
 
 All repositories will leverage GitHub's built-in [security fixes feature](https://help.github.com/en/github/managing-security-vulnerabilities/configuring-automated-security-fixes) (currently in beta) to help automate dependency management so that we are alerted as dependencies update, receive a pull request with dependency updates, and see whether dependency updates pass our automated testing or otherwise requiref further code changes before updating.
+
+Package files should declare each dependency by how it is used, so that it is clear which ones end up in a release. Libraries that ship in the built plugin or package belong in `require` (Composer) or `dependencies` (npm), and anything used only to build, lint, or test belongs in `require-dev` or `devDependencies`. This decides how a dependency update is recorded in the [changelog](https://10up.github.io/Open-Source-Best-Practices/releasing/#changelog), and lets that rule be applied without a maintainer checking each update by hand.
 
 In order to limit our risk to a GitHub Action updating within our workflows to a compromised version (e.g. [Harden-Runner detection: tj-actions/changed-files action is compromised](https://www.stepsecurity.io/blog/harden-runner-detection-tj-actions-changed-files-action-is-compromised)), all action files will be pinned to a specific commit hash that relates to a specific released version.  For example, see [this PR in ClassifAI](https://github.com/10up/classifai/pull/873) that sets these actions to a specific commit hash and notes the respective version as a comment on each line.
 
